@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Preview - Modern Smart Home App</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .preview-container {
+      max-width: 1400px;
+      width: 100%;
+      display: flex;
+      gap: 40px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .phone-frame {
+      width: 380px;
+      height: 780px;
+      background: #1a1a1a;
+      border-radius: 50px;
+      padding: 15px;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+      position: relative;
+      animation: float 6s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-20px); }
+    }
+
+    .phone-notch {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 150px;
+      height: 30px;
+      background: #1a1a1a;
+      border-radius: 0 0 20px 20px;
+      z-index: 10;
+    }
+
+    .phone-screen {
+      width: 100%;
+      height: 100%;
+      background: #f8fafc;
+      border-radius: 40px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .screen-content {
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .screen-content::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .screen-content::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .screen-content::-webkit-scrollbar-thumb {
+      background: rgba(99, 102, 241, 0.3);
+      border-radius: 10px;
+    }
+
+    /* App Screens */
+    .app-screen {
+      display: none;
+      animation: fadeIn 0.5s ease;
+    }
+
+    .app-screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Splash Screen */
+    .splash-screen {
+      height: 100%;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: white;
+    }
+
+    .splash-icon {
+      font-size: 100px;
+      margin-bottom: 30px;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    .splash-title {
+      font-size: 32px;
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+
+    .splash-subtitle {
+      font-size: 18px;
+      opacity: 0.9;
+    }
+
+    /* App Header */
+    .app-header {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      padding: 50px 20px 30px;
+      color: white;
+    }
+
+    .app-header h1 {
+      font-size: 28px;
+      font-weight: 900;
+      margin-bottom: 5px;
+    }
+
+    .app-header p {
+      opacity: 0.9;
+      font-size: 14px;
+    }
+
+    /* Categories Grid */
+    .categories-section {
+      padding: 20px;
+    }
+
+    .section-title {
+      font-size: 22px;
+      font-weight: 900;
+      color: #1e293b;
+      margin-bottom: 20px;
+    }
+
+    .categories-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+
+    .category-card {
+      background: white;
+      border-radius: 20px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .category-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(99, 102, 241, 0.2);
+    }
+
+    .category-icon {
+      font-size: 40px;
+      margin-bottom: 10px;
+    }
+
+    .category-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    /* Products Grid */
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+      padding: 20px;
+    }
+
+    .product-card {
+      background: white;
+      border-radius: 20px;
+      padding: 15px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .product-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(99, 102, 241, 0.2);
+    }
+
+    .product-image {
+      font-size: 60px;
+      text-align: center;
+      margin-bottom: 15px;
+    }
+
+    .product-badge {
+      background: #ef4444;
+      color: white;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-block;
+      margin-bottom: 10px;
+    }
+
+    .product-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 5px;
+    }
+
+    .product-brand {
+      font-size: 12px;
+      color: #64748b;
+      margin-bottom: 8px;
+    }
+
+    .product-rating {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+
+    .stars {
+      color: #f59e0b;
+      font-size: 12px;
+    }
+
+    .rating-text {
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    .product-price {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .current-price {
+      font-size: 18px;
+      font-weight: 900;
+      color: #10b981;
+    }
+
+    .old-price {
+      font-size: 14px;
+      color: #94a3b8;
+      text-decoration: line-through;
+    }
+
+    .add-to-cart-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: white;
+      border: none;
+      padding: 10px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .add-to-cart-btn:hover {
+      transform: scale(1.05);
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: white;
+      display: flex;
+      justify-content: space-around;
+      padding: 15px 0;
+      border-top: 1px solid #e2e8f0;
+      box-shadow: 0 -5px 15px rgba(0,0,0,0.05);
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      color: #94a3b8;
+      padding: 5px 15px;
+      border-radius: 10px;
+    }
+
+    .nav-item.active {
+      color: #6366f1;
+      background: rgba(99, 102, 241, 0.1);
+    }
+
+    .nav-item i {
+      font-size: 20px;
+    }
+
+    .nav-item span {
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Info Panel */
+    .info-panel {
+      background: white;
+      border-radius: 30px;
+      padding: 40px;
+      max-width: 600px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    }
+
+    .info-panel h2 {
+      font-size: 36px;
+      font-weight: 900;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 20px;
+    }
+
+    .info-panel h3 {
+      font-size: 24px;
+      color: #1e293b;
+      margin: 30px 0 15px;
+    }
+
+    .features-list {
+      list-style: none;
+      margin-bottom: 20px;
+    }
+
+    .features-list li {
+      padding: 12px 0;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      color: #475569;
+      font-size: 16px;
+    }
+
+    .features-list li:last-child {
+      border-bottom: none;
+    }
+
+    .features-list i {
+      color: #10b981;
+      font-size: 20px;
+    }
+
+    .download-section {
+      margin-top: 40px;
+      padding-top: 30px;
+      border-top: 2px solid #e2e8f0;
+      text-align: center;
+    }
+
+    .download-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 15px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: white;
+      padding: 18px 40px;
+      border-radius: 50px;
+      font-size: 18px;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: 0 10px 30px rgba(99, 102, 241, 0.4);
+      transition: all 0.3s ease;
+      margin: 10px;
+    }
+
+    .download-btn:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 40px rgba(99, 102, 241, 0.5);
+    }
+
+    .tech-stack {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .tech-badge {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.1));
+      color: #6366f1;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    /* Cart Badge */
+    .cart-badge {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      background: #ef4444;
+      color: white;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .preview-container {
+        flex-direction: column;
+      }
+
+      .phone-frame {
+        width: 340px;
+        height: 700px;
+      }
+
+      .info-panel {
+        padding: 30px 20px;
+      }
+
+      .info-panel h2 {
+        font-size: 28px;
+      }
+    }
+
+    /* Loading Animation */
+    .loading {
+      display: inline-block;
+      width: 30px;
+      height: 30px;
+      border: 3px solid rgba(255,255,255,0.3);
+      border-radius: 50%;
+      border-top-color: white;
+      animation: spin 1s ease-in-out infinite;
+      margin-top: 30px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="preview-container">
+    <!-- Phone Frame -->
+    <div class="phone-frame">
+      <div class="phone-notch"></div>
+      <div class="phone-screen">
+        <div class="screen-content">
+          
+          <!-- Splash Screen -->
+          <div class="app-screen active" id="splashScreen">
+            <div class="splash-screen">
+              <div class="splash-icon">🏠</div>
+              <div class="splash-title">Modern Smart Home</div>
+              <div class="splash-subtitle">منزلك الذكي بين يديك</div>
+              <div class="loading"></div>
+            </div>
+          </div>
+
+          <!-- Home Screen -->
+          <div class="app-screen" id="homeScreen">
+            <div class="app-header">
+              <h1>مرحباً بك 👋</h1>
+              <p>Modern Smart Home</p>
+            </div>
+
+            <div class="categories-section">
+              <h2 class="section-title">الفئات</h2>
+              <div class="categories-grid">
+                <div class="category-card" onclick="showProducts('lighting')">
+                  <div class="category-icon" style="color: #f59e0b;">💡</div>
+                  <div class="category-name">الإضاءة</div>
+                </div>
+                <div class="category-card" onclick="showProducts('security')">
+                  <div class="category-icon" style="color: #ef4444;">🔒</div>
+                  <div class="category-name">الأمن</div>
+                </div>
+                <div class="category-card" onclick="showProducts('climate')">
+                  <div class="category-icon" style="color: #3b82f6;">🌡️</div>
+                  <div class="category-name">المناخ</div>
+                </div>
+                <div class="category-card" onclick="showProducts('automation')">
+                  <div class="category-icon" style="color: #10b981;">⚡</div>
+                  <div class="category-name">الأتمتة</div>
+                </div>
+                <div class="category-card" onclick="showProducts('voice')">
+                  <div class="category-icon" style="color: #8b5cf6;">🔊</div>
+                  <div class="category-name">الصوت</div>
+                </div>
+                <div class="category-card" onclick="showProducts('all')">
+                  <div class="category-icon" style="color: #6366f1;">📦</div>
+                  <div class="category-name">الكل</div>
+                </div>
+              </div>
+
+              <h2 class="section-title">المميزات</h2>
+              <div class="categories-grid" style="grid-template-columns: repeat(2, 1fr);">
+                <div class="category-card">
+                  <div class="category-icon" style="color: #f97316;">🚚</div>
+                  <div class="category-name">توصيل سريع</div>
+                </div>
+                <div class="category-card">
+                  <div class="category-icon" style="color: #3b82f6;">💬</div>
+                  <div class="category-name">دعم 24/7</div>
+                </div>
+                <div class="category-card">
+                  <div class="category-icon" style="color: #10b981;">✅</div>
+                  <div class="category-name">ضمان سنتين</div>
+                </div>
+                <div class="category-card">
+                  <div class="category-icon" style="color: #ef4444;">🔄</div>
+                  <div class="category-name">استرجاع مجاني</div>
+                </div>
+              </div>
+            </div>
+
+            <div style="height: 80px;"></div>
+          </div>
+
+          <!-- Products Screen -->
+          <div class="app-screen" id="productsScreen">
+            <div class="app-header">
+              <h1>منتجاتنا الذكية</h1>
+              <p>اكتشف أحدث التقنيات</p>
+            </div>
+
+            <div class="products-grid">
+              <div class="product-card">
+                <div class="product-badge">-17%</div>
+                <div class="product-image">💡</div>
+                <div class="product-brand">Philips</div>
+                <div class="product-name">لمبة ذكية هيو</div>
+                <div class="product-rating">
+                  <div class="stars">⭐⭐⭐⭐⭐</div>
+                  <div class="rating-text">(234)</div>
+                </div>
+                <div class="product-price">
+                  <div class="current-price">249 SAR</div>
+                  <div class="old-price">299 SAR</div>
+                </div>
+                <button class="add-to-cart-btn" onclick="addToCart()">
+                  <i class="fas fa-cart-plus"></i> إضافة للسلة
+                </button>
+              </div>
+
+              <div class="product-card">
+                <div class="product-badge">-25%</div>
+                <div class="product-image">🔒</div>
+                <div class="product-brand">Yale</div>
+                <div class="product-name">قفل ذكي بالبصمة</div>
+                <div class="product-rating">
+                  <div class="stars">⭐⭐⭐⭐⭐</div>
+                  <div class="rating-text">(156)</div>
+                </div>
+                <div class="product-price">
+                  <div class="current-price">1299 SAR</div>
+                  <div class="old-price">1599 SAR</div>
+                </div>
+                <button class="add-to-cart-btn" onclick="addToCart()">
+                  <i class="fas fa-cart-plus"></i> إضافة للسلة
+                </button>
+              </div>
+
+              <div class="product-card">
+                <div class="product-badge">-24%</div>
+                <div class="product-image">🌈</div>
+                <div class="product-brand">Yeelight</div>
+                <div class="product-name">شريط LED ذكي</div>
+                <div class="product-rating">
+                  <div class="stars">⭐⭐⭐⭐⭐</div>
+                  <div class="rating-text">(189)</div>
+                </div>
+                <div class="product-price">
+                  <div class="current-price">189 SAR</div>
+                  <div class="old-price">249 SAR</div>
+                </div>
+                <button class="add-to-cart-btn" onclick="addToCart()">
+                  <i class="fas fa-cart-plus"></i> إضافة للسلة
+                </button>
+              </div>
+
+              <div class="product-card">
+                <div class="product-badge">-25%</div>
+                <div class="product-image">📹</div>
+                <div class="product-brand">Arlo</div>
+                <div class="product-name">كاميرا مراقبة 4K</div>
+                <div class="product-rating">
+                  <div class="stars">⭐⭐⭐⭐⭐</div>
+                  <div class="rating-text">(312)</div>
+                </div>
+                <div class="product-price">
+                  <div class="current-price">899 SAR</div>
+                  <div class="old-price">1199 SAR</div>
+                </div>
+                <button class="add-to-cart-btn" onclick="addToCart()">
+                  <i class="fas fa-cart-plus"></i> إضافة للسلة
+                </button>
+              </div>
+
+              <div class="product-card">
+                <div class="product-badge">-15%</div>
+                <div class="product-image">🌡️</div>
+                <div class="product-brand">Google Nest</div>
+                <div class="product-name">ترموستات ذكي</div>
+                <div class="product-rating">
+                  <div class="stars">⭐⭐⭐⭐⭐</div>
+                  <div class="rating-text">(445)</div>
+                </div>
+                <div class="product-price">
+                  <div class="current-price">1099 SAR</div>
+                  <div class="old-price">1299 SAR</div>
+                </div>
+                <button class="add-to-cart-btn" onclick="addToCart()">
+                  <i class="fas fa-cart-plus"></i> إضافة للسلة
+                </button>
+              </div>
+
+              <div class="product-card">
+                <div class="product-badge">-28%</div>
+                <div class="product-image">🔌</div>
+                <div class="product-brand">TP-Link</div>
+                <div class="product-name">مقبس ذكي واي فاي</div>
+                <div class="product-rating">
+                  <div class="stars">⭐⭐⭐⭐⭐</div>
+                  <div class="rating-text">(523)</div>
+                </div>
+                <div class="product-price">
+                  <div class="current-price">129 SAR</div>
+                  <div class="old-price">179 SAR</div>
+                </div>
+                <button class="add-to-cart-btn" onclick="addToCart()">
+                  <i class="fas fa-cart-plus"></i> إضافة للسلة
+                </button>
+              </div>
+            </div>
+
+            <div style="height: 80px;"></div>
+          </div>
+
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav">
+          <div class="nav-item active" onclick="showScreen('home')">
+            <i class="fas fa-home"></i>
+            <span>الرئيسية</span>
+          </div>
+          <div class="nav-item" onclick="showScreen('products')">
+            <i class="fas fa-box"></i>
+            <span>المنتجات</span>
+          </div>
+          <div class="nav-item" style="position: relative;">
+            <i class="fas fa-shopping-cart"></i>
+            <span>السلة</span>
+            <div class="cart-badge" id="cartBadge" style="display: none;">0</div>
+          </div>
+          <div class="nav-item">
+            <i class="fas fa-user"></i>
+            <span>حسابي</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Info Panel -->
+    <div class="info-panel">
+      <h2>📱 Modern Smart Home</h2>
+      <p style="color: #64748b; font-size: 18px; line-height: 1.8;">
+        تطبيق أندرويد متكامل لإدارة منزلك الذكي بتصميم عصري وواجهة سهلة الاستخدام
+      </p>
+
+      <h3>✨ المميزات الرئيسية:</h3>
+      <ul class="features-list">
+        <li><i class="fas fa-check-circle"></i> واجهة عربية 100% بتصميم Material Design</li>
+        <li><i class="fas fa-check-circle"></i> أكثر من 15 منتج ذكي جاهز</li>
+        <li><i class="fas fa-check-circle"></i> نظام سلة تسوق متكامل</li>
+        <li><i class="fas fa-check-circle"></i> تسجيل دخول وإدارة حسابات</li>
+        <li><i class="fas fa-check-circle"></i> بحث وفلترة متقدمة</li>
+        <li><i class="fas fa-check-circle"></i> تقييمات ومراجعات المنتجات</li>
+        <li><i class="fas fa-check-circle"></i> دعم التحكم الصوتي</li>
+        <li><i class="fas fa-check-circle"></i> إشعارات فورية</li>
+        <li><i class="fas fa-check-circle"></i> وضع داكن وفاتح</li>
+        <li><i class="fas fa-check-circle"></i> تصميم متجاوب لجميع الأحجام</li>
+      </ul>
+
+      <h3>🛠️ التقنيات المستخدمة:</h3>
+      <div class="tech-stack">
+        <span class="tech-badge">Flutter 3.0+</span>
+        <span class="tech-badge">Dart</span>
+        <span class="tech-badge">Material Design</span>
+        <span class="tech-badge">Provider</span>
+        <span class="tech-badge">SharedPreferences</span>
+        <span class="tech-badge">Google Fonts</span>
+        <span class="tech-badge">Font Awesome</span>
+        <span class="tech-badge">Animations</span>
+      </div>
+
+      <div class="download-section">
+        <h3 style="margin-bottom: 20px;">جاهز للتحميل والتجربة!</h3>
+        <a href="#" class="download-btn">
+          <i class="fab fa-android"></i>
+          تحميل APK
+        </a>
+        <a href="#" class="download-btn" style="background: linear-gradient(135deg, #10b981, #059669);">
+          <i class="fab fa-github"></i>
+          الكود المصدري
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let cartCount = 0;
+
+    // Auto transition from splash to home
+    setTimeout(() => {
+      showScreen('home');
+    }, 3000);
+
+    function showScreen(screen) {
+      // Hide all screens
+      document.querySelectorAll('.app-screen').forEach(s => {
+        s.classList.remove('active');
+      });
+
+      // Remove active from nav items
+      document.querySelectorAll('.nav-item').forEach(item => {
+        item.classList.remove('active');
+      });
+
+      // Show selected screen
+      if (screen === 'home') {
+        document.getElementById('homeScreen').classList.add('active');
+        document.querySelectorAll('.nav-item')[0].classList.add('active');
+      } else if (screen === 'products') {
+        document.getElementById('productsScreen').classList.add('active');
+        document.querySelectorAll('.nav-item')[1].classList.add('active');
+      }
+    }
+
+    function showProducts(category) {
+      showScreen('products');
+    }
+
+    function addToCart() {
+      cartCount++;
+      const cartBadge = document.getElementById('cartBadge');
+      cartBadge.style.display = 'flex';
+      cartBadge.textContent = cartCount;
+
+      // Show notification
+      const notification = document.createElement('div');
+      notification.style.cssText = `
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: white;
+        padding: 20px 40px;
+        border-radius: 15px;
+        font-size: 18px;
+        font-weight: 700;
+        box-shadow: 0 10px 40px rgba(16, 185, 129, 0.4);
+        z-index: 10000;
+        animation: fadeIn 0.3s ease;
+      `;
+      notification.innerHTML = '<i class="fas fa-check-circle"></i> تمت الإضافة للسلة!';
+      document.body.appendChild(notification);
+
+      setTimeout(() => {
+        notification.remove();
+      }, 2000);
+    }
+  </script>
+
+</body>
+</html>
